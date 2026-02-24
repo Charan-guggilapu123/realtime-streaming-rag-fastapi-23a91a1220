@@ -1,0 +1,32 @@
+# submission.yml
+# Configuration file for automated testing and deployment
+
+setup:
+  - command: "cp .env.example .env"
+    description: "Create environment file from template"
+  - command: "echo 'Please set OPENAI_API_KEY in .env file before proceeding'"
+    description: "Reminder to configure API key"
+
+start:
+  - command: "docker-compose up --build -d"
+    description: "Build and start all services in detached mode"
+  - command: "timeout /t 30"
+    description: "Wait 30 seconds for services to initialize"
+
+test:
+  - command: "docker-compose exec -T backend pytest tests/ -v"
+    description: "Run backend unit tests"
+
+health_check:
+  - command: "curl -f http://localhost:8000/health || exit 1"
+    description: "Check if backend API is healthy"
+  - command: "curl -f http://localhost:3000 || exit 1"
+    description: "Check if frontend is accessible"
+
+stop:
+  - command: "docker-compose down"
+    description: "Stop all services"
+
+cleanup:
+  - command: "docker-compose down -v"
+    description: "Stop services and remove volumes"
